@@ -372,8 +372,8 @@ packages:
     resolution: {integrity: sha512-O85mosi4sOfxG+slvqy0j7zLuFD4ylUgEMt7Pvt9Q/wnwNwG/6MNnHKzV9JkAoPoPM26t/DLFn17p7o7u5kIBA==}
     engines: {node: '>=16.13.0'}
 
-  string-kit@0.19.5:
-    resolution: {integrity: sha512-MqNWtQQw6xMFbOSa26HfyS5uyDu1tR4OEPz44VDP6JWa/S0E0N11uw8CXrPt5hme/tBXRp5AmoIvFl5B9lt7PA==}
+  string-kit@0.19.6:
+    resolution: {integrity: sha512-zkLAkpDaTM0ezeePw4wTRvgL+4I0yrMQi04sICk1sVqwX/JT8FV5+kTu3B9aOTT+TxIIrJkTP6aDno3+qtTvuw==}
     engines: {node: '>=14.15.0'}
 
   terminal-kit@3.1.4:
@@ -629,7 +629,7 @@ snapshots:
     dependencies:
       setimmediate: 1.0.5
 
-  string-kit@0.19.5: {}
+  string-kit@0.19.6: {}
 
   terminal-kit@3.1.4:
     dependencies:
@@ -639,7 +639,7 @@ snapshots:
       ndarray: 1.1.1
       nextgen-events: 1.5.3
       seventh: 0.9.4
-      string-kit: 0.19.5
+      string-kit: 0.19.6
       tree-kit: 0.8.10
 
   tree-kit@0.8.10: {}
