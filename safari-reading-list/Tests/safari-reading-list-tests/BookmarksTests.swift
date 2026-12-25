@@ -70,3 +70,8 @@ private func fixture() throws -> Data {
             "https://example.com/b", "Second",
         ])
 }
+
+@Test func unescapesTitles() {
+    #expect(HTML.unescape("Look &amp; feel &lt;3") == "Look & feel <3")
+    #expect(HTML.unescape("&amp;lt;") == "&lt;")
+}

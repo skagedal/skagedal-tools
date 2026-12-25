@@ -91,7 +91,7 @@ struct Bookmarks {
             let meta = child["ReadingList"] as? NSDictionary
             return ReadingListItem(
                 url: url,
-                title: uri?["title"] as? String ?? "",
+                title: HTML.unescape(uri?["title"] as? String ?? ""),
                 preview: meta?["PreviewText"] as? String,
                 added: meta?["DateAdded"] as? Date,
                 fetched: meta?["DateLastFetched"] as? Date,
@@ -115,5 +115,19 @@ struct Bookmarks {
         }
         children.setArray(keep)
         return removed
+    }
+}
+
+/// Safari stores some titles with their HTML entities still in them.
+enum HTML {
+    static func unescape(_ text: String) -> String {
+        guard text.contains("&") else { return text }
+        var result = text
+        for (entity, character) in [
+            ("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&#39;", "'"), ("&apos;", "'"), ("&amp;", "&"),
+        ] {
+            result = result.replacingOccurrences(of: entity, with: character)
+        }
+        return result
     }
 }

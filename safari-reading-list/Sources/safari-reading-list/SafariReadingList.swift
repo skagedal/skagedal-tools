@@ -51,7 +51,9 @@ struct List: ParsableCommand {
 
     func run() throws {
         try inApp(launch, source, Self.self) {
-            let items = try Bookmarks.load(path: source.resolved).items
+            let items = try Bookmarks.load(path: source.resolved).items.sorted {
+                ($0.added ?? .distantPast) > ($1.added ?? .distantPast)
+            }
             print(json ? try Output.json(items) : Output.tsv(items), terminator: "")
         }
     }
