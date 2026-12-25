@@ -22,6 +22,7 @@ A collection of small tools.
 - [log-viewer](log-viewer/) — View JSONL logs in a TUI or in a webview-embedded React app, with vi-like navigation and JSON drill-down
 - [package-json-merge](package-json-merge/) — Git merge driver for `package.json` that picks the higher semver range when both branches bumped the same dependency
 - [protobuf-text-to-json](protobuf-text-to-json/) — Converts protobuf text format to JSON
+- [safari-reading-list](safari-reading-list/) — Lists and removes the items in Safari's Reading List, through an app granted Full Disk Access instead of the terminal
 - [simons-misc-helpers](simons-misc-helpers/) — Miscellaneous helpers; currently formats the JSON output of `git pkgs diff --format=json` with colors
 - [sync-brewfile](sync-brewfile/) — Reconcile locally installed Homebrew packages against a Brewfile, prompting to add or uninstall each extra
 - [tracker](tracker/) — Tracks weekly work hours in a simple per-week text file with start/stop/report commands
