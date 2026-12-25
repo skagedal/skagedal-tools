@@ -99,6 +99,7 @@ RUST_TOOLS=(
 # macOS job.
 INSTALLED_SWIFT_TOOLS=(
     appicon-generator
+    safari-reading-list
     wifi-info
 )
 
