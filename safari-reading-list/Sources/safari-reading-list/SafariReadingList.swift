@@ -9,8 +9,8 @@ struct SafariReadingList: ParsableCommand {
         abstract: "List and remove the items in Safari's Reading List.",
         discussion: """
             Safari keeps the Reading List in ~/Library/Safari/Bookmarks.plist, which \
-            only a process with Full Disk Access may read. Run \
-            `safari-reading-list authorize` once to grant it to this tool's app.
+            macOS protects. Run `safari-reading-list authorize` once to grant this \
+            tool's app access to ~/Library/Safari.
             """,
         subcommands: [List.self, Remove.self, Authorize.self],
         defaultSubcommand: List.self
@@ -100,8 +100,12 @@ struct Remove: ParsableCommand {
 
 struct Authorize: ParsableCommand {
     static let configuration = CommandConfiguration(
-        abstract: "Open the Full Disk Access settings and show the app to add there.",
-        discussion: "macOS never asks for Full Disk Access; it can only be granted by hand."
+        abstract: "Open the settings to grant the app access to ~/Library/Safari, and show the app.",
+        discussion: """
+            macOS never prompts for this; it is granted by hand. Add the app under \
+            Full Disk Access, and when macOS offers to, choose Choose Folders and pick \
+            ~/Library/Safari rather than bypassing system protections.
+            """
     )
 
     func run() throws {
@@ -117,7 +121,11 @@ struct Authorize: ParsableCommand {
         NSWorkspace.shared.open(URL(string: settings)!)
         NSWorkspace.shared.activateFileViewerSelecting([app])
         print(
-            "Add \(app.path) to Full Disk Access: drag it from Finder into the list, or press + and choose it."
+            """
+            Add \(app.path) to Full Disk Access: drag it from Finder into the list, or press + and choose it.
+            When macOS offers it, click Choose Folders, not Bypass System Protections.
+            In the folder picker, press ⌘⇧G, type ~/Library/Safari and choose that folder.
+            """
         )
     }
 }

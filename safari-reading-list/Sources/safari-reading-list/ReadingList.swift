@@ -18,7 +18,7 @@ enum ReadingListError: Error, CustomStringConvertible {
         switch self {
         case .noPermission(let path):
             return """
-                cannot read \(path): safari-reading-list.app needs Full Disk Access. \
+                cannot read \(path): safari-reading-list.app needs access to ~/Library/Safari. \
                 Run `safari-reading-list authorize` to open the settings pane and show the app.
                 """
         case .unreadable(let path, let reason):

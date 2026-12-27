@@ -1,7 +1,7 @@
 import ArgumentParser
 import Foundation
 
-/// Full Disk Access is checked against the responsible process. Run from a
+/// Access to protected folders is checked against the responsible process. Run from a
 /// terminal, that is the terminal, which should not need the permission.
 /// Launched by LaunchServices, the app is responsible for itself, so a terminal
 /// invocation goes round through `open` and relays what the app printed.
