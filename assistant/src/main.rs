@@ -163,51 +163,62 @@ fn handle_task(
     let when = WhenExpression::from_string(when_string);
     let time = environment.when_did_we_last_do(id);
     let Due { is_due, reason } = check(&when, &time, &SystemTime::now());
-    if is_due && optional_condition_matches(if_string) {
-        debug!(
-            "{} was last done: {:?} - it is due because {}",
-            id, time, reason
-        );
-        match do_the_task(shell, directory) {
-            TaskResult::Proceed => {
-                environment.mark_as_done(id);
-                TaskResult::Proceed
-            }
-            TaskResult::ActionRequired => TaskResult::ActionRequired,
-        }
-    } else {
+    if !is_due {
         debug!("{} was last done: {:?} - it is not due", id, time);
-        TaskResult::Proceed
+        return TaskResult::Proceed;
+    }
+    match optional_condition(if_string) {
+        ConditionResult::True => {}
+        ConditionResult::False => {
+            debug!("{} is due, but its condition is false", id);
+            return TaskResult::Proceed;
+        }
+        ConditionResult::Failed(reason) => {
+            eprintln!(
+                "Could not tell whether to run {}: its condition failed ({})",
+                id, reason
+            );
+            return TaskResult::ActionRequired;
+        }
+    }
+
+    debug!(
+        "{} was last done: {:?} - it is due because {}",
+        id, time, reason
+    );
+    match do_the_task(shell, directory) {
+        TaskResult::Proceed => {
+            environment.mark_as_done(id);
+            TaskResult::Proceed
+        }
+        TaskResult::ActionRequired => TaskResult::ActionRequired,
     }
 }
 
-fn optional_condition_matches(if_string: &Option<String>) -> bool {
-    if_string.as_deref().map(condition_matches).unwrap_or(true)
+#[derive(PartialEq, Debug)]
+enum ConditionResult {
+    True,
+    False,
+    Failed(String),
 }
 
-fn condition_matches(if_string: &str) -> bool {
-    let mut cmd = shell_command(if_string, &None);
+fn optional_condition(if_string: &Option<String>) -> ConditionResult {
+    if_string
+        .as_deref()
+        .map(evaluate_condition)
+        .unwrap_or(ConditionResult::True)
+}
 
-    match cmd.status() {
-        Ok(exit_status) => match exit_status.code() {
-            None => panic!("No exit status"),
-            Some(0) => {
-                debug!("condition \"{}\" evaulated to true", if_string);
-                true
-            }
-            Some(x) => {
-                debug!(
-                    "condition \"{}\" evaulated to false, return code {}",
-                    if_string, x
-                );
-                false
-            }
+/// Only exit code 1 means false. Anything else but 0 is the condition failing
+/// to give an answer.
+fn evaluate_condition(if_string: &str) -> ConditionResult {
+    match shell_command(if_string, &None).status() {
+        Ok(status) => match status.code() {
+            Some(0) => ConditionResult::True,
+            Some(1) => ConditionResult::False,
+            _ => ConditionResult::Failed(format!("{}: {}", if_string, status)),
         },
-        Err(err) => {
-            eprintln!("Error running condition: {}", if_string);
-            eprintln!("{}", err);
-            false
-        }
+        Err(err) => ConditionResult::Failed(format!("{}: {}", if_string, err)),
     }
 }
 
@@ -294,6 +305,7 @@ mod tests {
     // use crate::parse_when_expression;
     use crate::WhenExpression;
     use crate::WhenExpression::{Always, EveryNDays, Never};
+    use crate::{ConditionResult, evaluate_condition, optional_condition};
 
     #[test]
     fn good_when_exp() {
@@ -310,5 +322,18 @@ mod tests {
     #[should_panic]
     fn bad_when_exp() {
         let _ = WhenExpression::from_string("asdf");
+    }
+
+    #[test]
+    fn condition_exit_codes() {
+        assert_eq!(ConditionResult::True, optional_condition(&None));
+        assert_eq!(ConditionResult::True, evaluate_condition("exit 0"));
+        assert_eq!(ConditionResult::False, evaluate_condition("exit 1"));
+        for failing in ["exit 2", "exit 101", "no-such-command-here", "kill -9 $$"] {
+            assert!(
+                matches!(evaluate_condition(failing), ConditionResult::Failed(_)),
+                "{failing}"
+            );
+        }
     }
 }

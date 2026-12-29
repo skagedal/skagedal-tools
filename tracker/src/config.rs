@@ -47,9 +47,13 @@ pub fn read_config_from_str(str: &str) -> Result<Config, toml::de::Error> {
     toml::from_str(str)
 }
 
+/// A file that does not exist gives the defaults, like an empty one.
 pub fn read_config_from_path(path: &Path) -> Result<Config, ConfigError> {
-    let contents =
-        std::fs::read_to_string(path).map_err(|e| ConfigError::OpenFile(path.to_path_buf(), e))?;
+    let contents = match std::fs::read_to_string(path) {
+        Ok(contents) => contents,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Config::default()),
+        Err(e) => return Err(ConfigError::OpenFile(path.to_path_buf(), e)),
+    };
     read_config_from_str(&contents).map_err(|e| ConfigError::InvalidFile(path.to_path_buf(), e))
 }
 

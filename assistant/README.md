@@ -28,6 +28,17 @@ The `when` field can be one of the following:
 * `every N days`, where N is an integer
 * `weekly`
 
+An optional `if` field holds a shell command that decides whether a task that is due should run:
+
+```yaml
+- id: linear
+  shell: linear issue mine
+  when: daily
+  if: tracker report --is-working
+```
+
+The task runs if the command exits with 0 and is skipped if it exits with 1. Any other exit code means that the condition itself failed. `assistant` then says so and stops, the same way it does when a task fails.
+
 ## Useful tools to handle subtasks
 
 * [simons-assistant](https://github.com/skagedal/simons-assistant) for git
