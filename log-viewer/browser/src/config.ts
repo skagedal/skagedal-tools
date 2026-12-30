@@ -5,10 +5,15 @@ import JSON5 from "json5";
 import type { TriggerConfig } from "./triggers.js";
 
 /**
- * Configuration for log-viewer. The config file lives at
+ * Configuration for the log-viewer Node dev CLI. Its config file lives at
  *   ~/.config/skagedal-tools/log-viewer/config.json5
  * (override via $XDG_CONFIG_HOME, or $LOG_VIEWER_CONFIG for an explicit
  * path).
+ *
+ * This is the dev CLI's own config, deliberately separate from the Rust
+ * binary's TOML `config.toml`; the file is optional and an absent one falls
+ * back to DEFAULT_CONFIG. See ../README.md ("Configuration") for how the two
+ * relate and why the split is transitional.
  *
  * JSON5 lets the file have comments, trailing commas, and unquoted keys.
  *
