@@ -12,6 +12,10 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::{fs, io};
 
+/// Exit code when `tracker` could not do what it was asked. Not 1, which is
+/// how `report --is-working` says no.
+pub const EXIT_ERROR: i32 = 2;
+
 /// The balance a new week file starts with, and the week it came from.
 struct CarriedBalance {
     from: IsoWeek,
@@ -143,10 +147,12 @@ impl Tracker {
 
     pub fn show_report(&self, options: ReportOptions) {
         let path = self.week_file_created_if_needed(self.now.date());
-        let result = fs::read_to_string(path);
-        match result {
+        match fs::read_to_string(&path) {
             Ok(content) => self.process_report_of_content(content, self.now, options),
-            Err(err) => eprintln!("Error: {}", err),
+            Err(err) => {
+                eprintln!("Could not read week file at {}: {}", path.display(), err);
+                std::process::exit(EXIT_ERROR);
+            }
         }
     }
 

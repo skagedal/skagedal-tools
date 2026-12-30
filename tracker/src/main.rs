@@ -1,7 +1,7 @@
 use std::{io, path::PathBuf};
 
 use ::tracker::paths::TrackerDirs;
-use ::tracker::tracker::{ReportOptions, Tracker};
+use ::tracker::tracker::{EXIT_ERROR, ReportOptions, Tracker};
 use chrono::Local;
 use clap::{CommandFactory, Parser, Subcommand};
 use clap_complete::{Shell, generate};
@@ -40,7 +40,8 @@ enum Commands {
     },
     /// Show a report
     Report {
-        /// Only report with status code whether work is ongoing
+        /// Only report with status code whether work is ongoing: 0 if it is, 1 if not, 2 or higher
+        /// if that could not be determined
         #[arg(short, long)]
         is_working: bool,
 
@@ -61,11 +62,11 @@ fn main() {
             Ok(config) => config,
             Err(config::ConfigError::OpenFile(path, err)) => {
                 eprintln!("Could not open config file at {}: {}", path.display(), err);
-                std::process::exit(1);
+                std::process::exit(EXIT_ERROR);
             }
             Err(config::ConfigError::InvalidFile(path, err)) => {
                 eprintln!("Invalid config file at {}: {}", path.display(), err);
-                std::process::exit(1);
+                std::process::exit(EXIT_ERROR);
             }
         };
 

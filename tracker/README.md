@@ -143,6 +143,16 @@ This happens once, when the week file is created – by whichever command touche
 
 The line is an ordinary part of the file, so if the carried balance is wrong, or you want to start over at zero, edit or delete it. The same line can be written by hand, and a negative balance is written with a minus sign: `* balance -3:12h`. Any duration format described above works here – the separated form `* balance 3h 12m` is still read, and is rewritten in the compound form the next time `tracker` writes the file.
 
+## Asking from a script
+
+`tracker report --is-working` prints nothing and answers with its exit code:
+
+* `0` – a shift is ongoing
+* `1` – no shift is ongoing
+* `2` or higher – it could not be determined, and the reason is on stderr
+
+`! tracker report --is-working` turns an error into a yes. Where that matters, compare with 1 instead: `tracker report --is-working; [ $? -eq 1 ]`.
+
 ## Installation
 
 This program is, as far as I'm aware, only used by myself. Please file an issue if this is no longer the case, I would love to know!
@@ -164,7 +174,7 @@ Some short aliases are worth setting up too; `work` for `tracker start` and `wst
 
 ## Configuration
 
-`tracker` is configured with a file that currently has to exist: the program exits with an error if it is missing, rather than falling back to the defaults below. Create it even if you want the defaults. It sets the number of hours in a work day and the number of work days in a week. It lives at `~/.config/skagedal-tools/tracker/config.toml` on every platform, macOS included (override the root with `$XDG_CONFIG_HOME`). Week files are stored alongside, under `~/.local/share/skagedal-tools/tracker/week-files/`. Here is an example of what the config might look like: 
+`tracker` can be configured with a file. Without one, the defaults below apply; a file that can't be read or parsed is an error. It sets the number of hours in a work day and the number of work days in a week. It lives at `~/.config/skagedal-tools/tracker/config.toml` on every platform, macOS included (override the root with `$XDG_CONFIG_HOME`). Week files are stored alongside, under `~/.local/share/skagedal-tools/tracker/week-files/`. Here is an example of what the config might look like: 
 
 ```toml
 [workweek]
