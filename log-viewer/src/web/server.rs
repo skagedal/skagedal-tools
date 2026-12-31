@@ -25,6 +25,12 @@ use crate::entry::Entry;
 
 pub static WEB_DIST: Dir<'static> = include_dir!("$CARGO_MANIFEST_DIR/browser/web/dist");
 
+/// An empty asset set used by `--dev`, where a Vite dev server serves the
+/// React app and this in-process server only answers `/api/*`. Any other
+/// path simply 404s — the webview never requests one, since it loads the app
+/// from Vite.
+pub static EMPTY_DIST: Dir<'static> = Dir::new("", &[]);
+
 /// Pre-rendered SSE payload (just the JSON body — the `event:`/`data:` framing
 /// is added on write).
 type Payload = String;
