@@ -68,6 +68,10 @@ The config file is **TOML** and lives at
 base directory with `$XDG_CONFIG_HOME`, or set `LOG_VIEWER_CONFIG`
 to point at a specific file.
 
+(The Node dev CLI under [`browser/`](browser/) has its own separate,
+optional `config.json5`; see [`browser/README.md`](browser/README.md). A
+missing file on either side just falls back to the built-in defaults.)
+
 ```toml
 # Field name used to wrap lines that aren't valid JSON.
 default_field = "message"
