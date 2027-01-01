@@ -2800,7 +2800,6 @@ dependencies = [
  "serde",
  "shellexpand",
  "skagedal-dirs",
- "tempfile",
  "toml",
  "xmltree",
 ]

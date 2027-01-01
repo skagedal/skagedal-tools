@@ -50,7 +50,6 @@ anyhow = "*"
 apple-opack = "*"
 aws-config = { version = "*", features = ["behavior-version-latest"] }
 aws-sdk-cloudwatchlogs = "*"
-aws-sdk-sts = "*"
 base64 = "*"
 chrono = { version = "*", default-features = false, features = ["clock", "serde"] }
 clap = { version = "*", features = ["derive"] }
