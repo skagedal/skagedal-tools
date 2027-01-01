@@ -8,6 +8,7 @@ default = []
 # The server and the window. Off by default so a build script can depend on
 # this crate for `build` alone without pulling in wry.
 app = [
+    "dep:anyhow",
     "dep:include_dir",
     "dep:muda",
     "dep:objc2",
@@ -19,7 +20,7 @@ app = [
 ]
 
 [dependencies]
-anyhow.workspace = true
+anyhow = { workspace = true, optional = true }
 include_dir = { workspace = true, optional = true }
 muda = { workspace = true, optional = true }
 opener = { workspace = true, optional = true }
