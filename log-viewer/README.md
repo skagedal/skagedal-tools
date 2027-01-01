@@ -189,6 +189,12 @@ The `web` feature only adds dependencies; the wry window is created
 lazily inside `web::run`, so the TUI startup path doesn't pay any
 wry cost beyond the larger binary.
 
+Setting `LOG_VIEWER_SKIP_WEB_BUILD=1` makes `build.rs` embed the existing
+`browser/web/dist` without rebuilding it — useful in a `--dev` loop, where
+the live Vite server supplies the UI and the embedded copy is unused. It
+only skips when a dist already exists (`include_dir!` embeds one at compile
+time either way); unsetting it rebuilds.
+
 ## Development
 
 ```bash
@@ -200,7 +206,17 @@ cargo clippy --all-targets -- -D warnings
 cargo clippy --features web --all-targets -- -D warnings
 cargo test --features web
 
-# Working on the React app itself (Vite hot-reload):
+# Working on the React app itself, with Vite hot-reload — two ways:
+
+# 1. Through the Rust binary (real --web plumbing, live-reloading UI):
+cargo run --features web -- --dev examples/sample.jsonl
+#    or `cargo run --features web -- --dev --exec examples/streaming-logs`
+#    The binary starts its API server, spawns a Vite dev server (proxying
+#    /api back to it), and opens the webview on it. After the first build,
+#    `LOG_VIEWER_SKIP_WEB_BUILD=1` skips the embedded-dist rebuild for faster
+#    restarts. Needs pnpm + GTK/webkit, like any --features web build.
+
+# 2. Through the standalone Node dev CLI (no Rust rebuild, no webview):
 cd browser
 pnpm install
 pnpm dev ../examples/sample.jsonl    # or `pnpm dev -- --exec ../examples/streaming-logs`

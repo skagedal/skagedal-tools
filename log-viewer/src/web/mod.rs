@@ -6,6 +6,8 @@
 //! contract the in-tree TS browser server uses), and opens a webview on it.
 //! The React code is consumed verbatim.
 
+#[cfg(unix)]
+mod dev;
 mod server;
 
 use std::sync::Arc;
@@ -48,7 +50,32 @@ pub fn run(
     )
 }
 
-fn spawn_consumer(stream: EntryStream, mut triggers: TriggerRuntime, state: Arc<ServerState>) {
+/// Developer mode: instead of serving the pre-built, embedded React app,
+/// run a Vite dev server with hot-reload and point the webview at it. Vite
+/// serves the app and proxies `/api/*` back to the in-process API server, so
+/// the `/api/meta` + `/api/stream` contract is identical to `run`.
+pub fn run_dev(
+    config: Config,
+    source_label: String,
+    stream: EntryStream,
+    triggers: TriggerRuntime,
+) -> Result<()> {
+    #[cfg(unix)]
+    {
+        dev::run(config, source_label, stream, triggers)
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = (config, source_label, stream, triggers);
+        anyhow::bail!("--dev (Vite hot-reload) is only supported on Unix")
+    }
+}
+
+pub(super) fn spawn_consumer(
+    stream: EntryStream,
+    mut triggers: TriggerRuntime,
+    state: Arc<ServerState>,
+) {
     thread::spawn(move || {
         loop {
             let new = stream.drain();

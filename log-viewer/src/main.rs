@@ -49,6 +49,15 @@ struct Cli {
     )]
     web: bool,
 
+    /// Run the React app from a Vite dev server with hot-reload (implies
+    /// --web). For developing the React UI; needs a source checkout.
+    #[cfg_attr(feature = "web", arg(long = "dev", default_value_t = false))]
+    #[cfg_attr(
+        not(feature = "web"),
+        arg(long = "dev", default_value_t = false, hide = true)
+    )]
+    dev: bool,
+
     /// Positional file path (alternative to -f).
     path: Option<PathBuf>,
 
@@ -114,14 +123,28 @@ fn dispatch(cli: Cli) -> Result<()> {
     }
     let config = load_with_profile(&cfg_path, cli.profile.as_deref())?;
     let spec = resolve_source(&cli)?;
-    run_with(spec, config, cli.web)
+    run_with(spec, config, cli.web, cli.dev)
 }
 
-fn run_with(spec: SourceSpec, config: Config, want_web: bool) -> Result<()> {
+fn run_with(spec: SourceSpec, config: Config, want_web: bool, want_dev: bool) -> Result<()> {
     let label = spec.label();
     let stream = source::start(&spec, &config.default_field, &config.flatten_fields)
         .with_context(|| format!("starting source {label}"))?;
     let triggers = TriggerRuntime::new(config.triggers.clone());
+
+    if want_dev {
+        #[cfg(feature = "web")]
+        {
+            return web::run_dev(config, label, stream, triggers);
+        }
+        #[cfg(not(feature = "web"))]
+        {
+            let _ = (config, label, stream, triggers);
+            anyhow::bail!(
+                "this build was compiled without the `web` feature; rebuild with --features web to use --dev"
+            );
+        }
+    }
 
     if want_web {
         #[cfg(feature = "web")]

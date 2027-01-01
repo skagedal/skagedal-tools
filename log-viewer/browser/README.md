@@ -38,6 +38,21 @@ The Node CLI accepts the same `-f`, `--exec`, `--profile`, `--port`,
 `--host`, and `--no-open` flags it always did — see
 [`src/index.ts`](src/index.ts).
 
+There is now a second way to get the same hot-reload loop, **through the
+Rust binary** rather than this Node CLI:
+
+```bash
+# From the crate root (../):
+cargo run --features web -- --dev ../examples/sample.jsonl
+```
+
+That runs the real `--web` API plumbing and spawns `pnpm run dev:web` (a
+plain `vite web` dev server) next to it, proxying `/api` back to the Rust
+server — see [`../src/web/dev.rs`](../src/web/dev.rs). It exercises the
+production code path, where this Node CLI is a separate reimplementation.
+Once that path is comfortable enough for everyday React work, this Node
+CLI can be retired (see [`../TODO.md`](../TODO.md)).
+
 To produce a static build (what the Rust binary embeds):
 
 ```bash

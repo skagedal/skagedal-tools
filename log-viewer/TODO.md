@@ -51,18 +51,26 @@ on top of the React app, used as a Vite dev server with hot reload
 when working on the React UI. Once the Rust binary's `--web` mode
 supports a hot-reload dev path — either by proxying a Vite dev server
 during `cargo run --features web` or by serving the React sources
-directly — the Node CLI has no reason to exist. At that point:
+directly — the Node CLI has no reason to exist.
+
+**That dev path now exists:** `log-viewer --dev` (the `--web` feature)
+spawns `pnpm run dev:web` — a plain `vite web` dev server — proxies
+`/api` back to the in-process API server, and opens the webview on it.
+See [`src/web/dev.rs`](src/web/dev.rs). So the precondition is met; what
+remains is to use it enough to trust it for everyday React work, then
+retire the Node CLI:
 
 1. Delete `browser/src/`, `browser/test/`, the gunshi/json5/tsx deps,
    and the related lint/test scripts.
 2. Keep `browser/web/`, `browser/package.json5` (with just the React
-   deps + `build:web`), `browser/eslint.config.js`, and the top-level
-   `examples/`.
+   deps + `build:web` + `dev:web`), `browser/eslint.config.js`, and the
+   top-level `examples/`.
 3. `./check`'s `pnpm run check` step in `browser/` collapses to
    `pnpm exec tsc -p web --noEmit && eslint web`.
 
-Until then the Node CLI is a useful seam for iterating on the React
-app without rebuilding the Rust binary.
+Until then the Node CLI is still a useful seam — notably, it iterates on
+the React app without a GTK/webkit toolchain or a Rust rebuild, which
+`--dev` both require.
 
 ## TUI / web feature parity in either direction
 

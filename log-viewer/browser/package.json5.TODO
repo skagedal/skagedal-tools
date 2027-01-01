@@ -32,6 +32,10 @@
     // invokes this on `cargo build --features web` so the binary
     // always embeds an up-to-date dist.
     "build:web": "vite build web",
+    // Vite dev server for the React app (hot-reload). Driven by the Rust
+    // binary's `--dev` mode, which sets LOG_VIEWER_WEB_PORT / _API_PORT so
+    // Vite proxies /api back to it; also runnable standalone.
+    "dev:web": "vite web",
     "prepare": "tsc",
     "start": "node dist/index.js",
     "dev": "tsx src/index.ts",
